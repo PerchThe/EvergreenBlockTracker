@@ -2,6 +2,7 @@ package dev.krakenied.blocktracker.api.object;
 
 import dev.krakenied.blocktracker.api.data.ChunkMap;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractTrackedWorld<C, B, S> {
 
@@ -27,8 +28,12 @@ public abstract class AbstractTrackedWorld<C, B, S> {
 
     public abstract void terminateChunk(final @NotNull C chunk);
 
+    public void flushDirtyChunks() {
+    }
+
     public boolean isTrackedByBlock(final @NotNull B block) {
-        return this.getTrackedChunkByBlock(block).isTracked(
+        final TrackedChunk trackedChunk = this.getTrackedChunkByBlock(block);
+        return trackedChunk != null && trackedChunk.isTracked(
                 this.getBlockX(block),
                 this.getBlockY(block),
                 this.getBlockZ(block)
@@ -36,7 +41,8 @@ public abstract class AbstractTrackedWorld<C, B, S> {
     }
 
     public boolean trackByBlock(final @NotNull B block) {
-        return this.getTrackedChunkByBlock(block).track(
+        final TrackedChunk trackedChunk = this.getTrackedChunkByBlock(block);
+        return trackedChunk != null && trackedChunk.track(
                 this.getBlockX(block),
                 this.getBlockY(block),
                 this.getBlockZ(block)
@@ -44,7 +50,8 @@ public abstract class AbstractTrackedWorld<C, B, S> {
     }
 
     public boolean trackByState(final @NotNull S state) {
-        return this.getTrackedChunkByState(state).track(
+        final TrackedChunk trackedChunk = this.getTrackedChunkByState(state);
+        return trackedChunk != null && trackedChunk.track(
                 this.getStateX(state),
                 this.getStateY(state),
                 this.getStateZ(state)
@@ -52,7 +59,8 @@ public abstract class AbstractTrackedWorld<C, B, S> {
     }
 
     public boolean untrackByBlock(final @NotNull B block) {
-        return this.getTrackedChunkByBlock(block).untrack(
+        final TrackedChunk trackedChunk = this.getTrackedChunkByBlock(block);
+        return trackedChunk != null && trackedChunk.untrack(
                 this.getBlockX(block),
                 this.getBlockY(block),
                 this.getBlockZ(block)
@@ -60,20 +68,45 @@ public abstract class AbstractTrackedWorld<C, B, S> {
     }
 
     public boolean untrackByState(final @NotNull S state) {
-        return this.getTrackedChunkByState(state).untrack(
+        final TrackedChunk trackedChunk = this.getTrackedChunkByState(state);
+        return trackedChunk != null && trackedChunk.untrack(
                 this.getStateX(state),
                 this.getStateY(state),
                 this.getStateZ(state)
         );
     }
 
-    @SuppressWarnings("DataFlowIssue")
-    protected @NotNull TrackedChunk getTrackedChunkByBlock(final @NotNull B block) {
-        return this.chunkMap.getByBlock(this.getBlockX(block), this.getBlockZ(block));
+    protected @Nullable TrackedChunk getOrLoadTrackedChunk(final int chunkX, final int chunkZ) {
+        return this.chunkMap.get(chunkX, chunkZ);
     }
 
-    @SuppressWarnings("DataFlowIssue")
-    protected @NotNull TrackedChunk getTrackedChunkByState(final @NotNull S state) {
-        return this.chunkMap.getByBlock(this.getStateX(state), this.getStateZ(state));
+    protected @Nullable TrackedChunk getTrackedChunkByBlock(final @NotNull B block) {
+        return this.getOrLoadTrackedChunk(this.getBlockX(block) >> 4, this.getBlockZ(block) >> 4);
+    }
+
+    protected @Nullable TrackedChunk getTrackedChunkByState(final @NotNull S state) {
+        return this.getOrLoadTrackedChunk(this.getStateX(state) >> 4, this.getStateZ(state) >> 4);
+    }
+
+    public int getCachedChunkCount() {
+        return this.chunkMap.size();
+    }
+
+    public int getNonEmptyChunkCount() {
+        int count = 0;
+        for (final TrackedChunk chunk : this.chunkMap.values()) {
+            if (!chunk.isEmpty()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public long getTrackedBlockCount() {
+        long total = 0L;
+        for (final TrackedChunk chunk : this.chunkMap.values()) {
+            total += chunk.size();
+        }
+        return total;
     }
 }

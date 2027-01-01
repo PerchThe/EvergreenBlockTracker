@@ -4,7 +4,7 @@ name: ${project.name}
 description: A simple plugin to keep track of blocks placed by players.
 version: ${project.version}
 author: Krakenied
-website: https://github.com/Krakenied/BlockTracker
+website: https://github.com/PerchThe/EvergreenBlockTracker
 main: dev.krakenied.blocktracker.bukkit.BukkitBlockTrackerPlugin
 api-version: '1.18'
 

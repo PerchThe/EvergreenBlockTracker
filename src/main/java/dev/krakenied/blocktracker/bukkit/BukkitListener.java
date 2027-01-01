@@ -56,6 +56,7 @@ import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.event.world.WorldLoadEvent;
+import org.bukkit.event.world.WorldSaveEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -117,7 +118,7 @@ public final class BukkitListener implements Listener {
                 Component.text('(', NamedTextColor.DARK_GRAY),
                 Component.text("B" + PositionSet.blockKey(block.getX(), block.getY(), block.getZ()), TextColor.color(0xBE02ED)),
                 Component.text('/', TextColor.color(0x808080)),
-                Component.text("C" + ChunkMap.chunkKey(block.getX() >> 4, block.getZ()), TextColor.color(0x39DB0B)),
+                Component.text("C" + ChunkMap.chunkKeyByBlock(block.getX(), block.getZ()), TextColor.color(0x39DB0B)),
                 Component.text(')', NamedTextColor.DARK_GRAY),
                 Component.text(':', TextColor.color(0xFFC000)),
                 Component.space(),
@@ -137,6 +138,11 @@ public final class BukkitListener implements Listener {
     public void onWorldUnload(final @NotNull WorldUnloadEvent event) {
         final World world = event.getWorld();
         this.trackingManager.terminateWorld(world);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWorldSave(final @NotNull WorldSaveEvent event) {
+        this.trackingManager.flushWorld(event.getWorld());
     }
 
     @EventHandler

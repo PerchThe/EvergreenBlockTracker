@@ -45,6 +45,11 @@ public final class BukkitTrackingManager extends AbstractTrackingManager<World, 
     }
 
     @Override
+    public @NotNull AbstractTrackedWorld<Chunk, Block, BlockState> newTrackedWorld(final @NotNull World world) {
+        return new BukkitTrackedWorld(world);
+    }
+
+    @Override
     public @NotNull Chunk @NotNull [] getLoadedChunksByWorld(final @NotNull World world) {
         return world.getLoadedChunks();
     }

@@ -31,12 +31,16 @@ public abstract class AbstractTrackingManager<W, C, B, S, F> {
 
     public abstract @NotNull AbstractTrackedWorld<C, B, S> newTrackedWorld();
 
+    public @NotNull AbstractTrackedWorld<C, B, S> newTrackedWorld(final @NotNull W world) {
+        return this.newTrackedWorld();
+    }
+
     public abstract @NotNull C @NotNull [] getLoadedChunksByWorld(final @NotNull W world);
 
     public abstract @NotNull Iterable<W> getLoadedWorlds();
 
     public void initializeWorld(final @NotNull W world) {
-        final AbstractTrackedWorld<C, B, S> trackedWorld = this.newTrackedWorld();
+        final AbstractTrackedWorld<C, B, S> trackedWorld = this.newTrackedWorld(world);
 
         final C[] chunks = this.getLoadedChunksByWorld(world);
         for (final C chunk : chunks) {
@@ -58,6 +62,13 @@ public abstract class AbstractTrackingManager<W, C, B, S, F> {
         final C[] chunks = this.getLoadedChunksByWorld(world);
         for (final C chunk : chunks) {
             trackedWorld.terminateChunk(chunk);
+        }
+    }
+
+    public void flushWorld(final @NotNull W world) {
+        final AbstractTrackedWorld<C, B, S> trackedWorld = this.getTrackedWorldByWorld(world);
+        if (trackedWorld != null) {
+            trackedWorld.flushDirtyChunks();
         }
     }
 
@@ -166,6 +177,10 @@ public abstract class AbstractTrackingManager<W, C, B, S, F> {
                 this.untrackByBlock(block);
             }
         }
+    }
+
+    public @Nullable AbstractTrackedWorld<C, B, S> getTrackedWorld(final @NotNull W world) {
+        return this.getTrackedWorldByWorld(world);
     }
 
     protected @Nullable AbstractTrackedWorld<C, B, S> getTrackedWorldByWorld(final @NotNull W world) {
